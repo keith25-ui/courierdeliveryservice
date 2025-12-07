@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Courier Service System</title>
+<style>
+:root {
+    --primary: #1e88e5;
+    --primary-dark: #1565c0;
+    --bg: #f4f6f9;
+    --card-bg: #ffffff;
+    --text-dark: #333;
+    --radius: 12px;
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text-dark);
+    overflow-x: hidden;
+}
+header {
+    background: var(--primary);
+    color: white;
+    padding: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+nav {
+    background: var(--primary-dark);
+    padding: 12px;
+    display: none;
+    justify-content: center;
+    gap: 30px;
+}
+nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    transition: 0.2s;
+}
+nav a:hover {
+    background: rgba(255,255,255,0.2);
+}
+.container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+.card {
+    background: var(--card-bg);
+    padding: 25px;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    margin-bottom: 30px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: cardFade 0.6s forwards;
+}
+@keyframes cardFade {
+    to { opacity: 1; transform: translateY(0); }
+}
+input, select, button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 8px;
+    border-radius: var(--radius);
+    border: 1px solid #ccc;
+    font-size: 15px;
+}
+button {
+    background: var(--primary);
+    border: none;
+    color: white;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background 0.2s;
+}
+button:hover {
+    background: var(--primary-dark);
+}
+.hidden { display: none; }
+#deliveredWindow {
+    background: #e8f5e9;
+    border-left: 5px solid #2e7d32;
+    padding: 15px;
+    border-radius: var(--radius);
+}
+/* Profile Menu */
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    position: relative;
+}
+.avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #1565c0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: bold;
+}
+.profileMenu {
+    position: absolute;
+    right: 0;
+    top: 48px;
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    display: none;
+    min-width: 200px;
+    overflow: hidden;
+    z-index: 1000;
+}
+.profileMenu a {
+    display: block;
+    padding: 12px 14px;
+    color: #333;
+    text-decoration: none;
+    border-bottom: 1px solid #eee;
+}
+.profileMenu a:last-child { border-bottom: none; }
+.profileMenu a:hover { background: #f4f4f4; }
+/* Full-page Settings */
+#settingsPage {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1500;
+}
+#settingsContent {
+    background: #fff;
+    padding: 30px;
+    border-radius: var(--radius);
+    width: 400px;
+    max-width: 90%;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+#settingsContent h2 { margin-top: 0; }
+/* Overlay Loading Spinner */
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1200;
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+.overlay.show { opacity: 1; pointer-events: all; }
+.dots { display: flex; gap: 8px; }
+.dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--primary);
+    animation: jump 0.8s infinite;
+}
+.dot:nth-child(2) { animation-delay: 0.12s; }
+.dot:nth-child(3) { animation-delay: 0.24s; }
+@keyframes jump { 0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);} }
+/* Toast Notifications */
+.toastWrap {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    z-index: 1300;
+    pointer-events: none;
+}
+.toast {
+    min-width: 260px;
+    background: #111;
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-top: 8px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.18);
+    opacity: 0;
+    transform: translateY(24px);
+    transition: all 0.36s cubic-bezier(.2,.9,.25,1);
+    pointer-events: all;
+}
+.toast.show { opacity: 1; transform: none; }
+.toast.success { background: #2e7d32; }
+.toast.info { background: #1565c0; }
+.toast.warn { background: #f57f17; }
+</style>
+</head>
+<body>
+<header>
+Courier & Delivery Service System
+<div id="profileRoot" class="profile hidden" onclick="toggleProfileMenu(event)">
+    <div class="avatar" id="avatarInitial">U</div>
+    <div id="profileMenu" class="profileMenu">
+        <a href="#" onclick="openSettings(event)">Profile & Account Settings</a>
+        <a href="#" onclick="logout(event)">Logout</a>
+    </div>
+</div>
+</header>
+
+<nav id="mainNav">
+    <a href="#tracking">Tracking</a>
+    <a href="#route">Route Optimizer</a>
+    <a href="#confirmation">Delivery Confirmation</a>
+</nav>
+
+<div class="container">
+    <section id="loginPage" class="card">
+        <h2>Login</h2>
+        <label>Username</label>
+        <input type="text" id="username" placeholder="Enter username">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter password">
+        <label><input type="checkbox" id="rememberMe"> Remember me</label>
+        <button onclick="login()">Login</button>
+        <p id="loginError" style="color:red; display:none;">Invalid login. Try again.</p>
+    </section>
+
+    <section id="tracking" class="card hidden">
+        <h2>Package Tracking System</h2>
+        <label>Tracking Number</label>
+        <input type="text" id="trackInput" placeholder="Enter tracking number">
+        <button onclick="trackPackage()">Track Package</button>
+        <div id="trackResult" class="result"></div>
+    </section>
+
+    <section id="route" class="card hidden">
+        <h2>Delivery Route Optimizer</h2>
+        <label>Upload Delivery Manifest</label>
+        <input type="file">
+        <label>Select Driver</label>
+        <select id="driverSelect">
+            <option>Driver A</option>
+            <option>Driver B</option>
+            <option>Driver C</option>
+        </select>
+        <button onclick="generateRoute()">Generate Route</button>
+        <div id="routeResult" class="result"></div>
+    </section>
+
+    <section id="confirmation" class="card hidden">
+        <h2>Mobile Delivery Confirmation</h2>
+        <label>Package ID</label>
+        <input type="text" id="packageId" placeholder="Enter package ID">
+        <label>Recipient Signature</label>
+        <input type="file">
+        <label>Photo Proof</label>
+        <input type="file">
+        <button onclick="submitConfirmation()">Submit Confirmation</button>
+        <div id="confirmResult" class="result"></div>
+        <div id="deliveredWindow" class="hidden" style="margin-top:20px;">
+            <h3>Delivered Package Summary</h3>
+            <p id="deliveredMsg"></p>
+        </div>
+    </section>
+</div>
+
+<!-- Full-page Settings -->
+<div id="settingsPage">
+    <div id="settingsContent">
+        <h2>Profile & Account Settings</h2>
+        <label>Username</label>
+        <input type="text" id="settingsUsername">
+        <label>Email</label>
+        <input type="email" id="settingsEmail">
+        <label>Change Password</label>
+        <input type="password" id="settingsPassword">
+        <button onclick="saveSettings()">Save Changes</button>
+        <button onclick="closeSettings()">Cancel</button>
+    </div>
+</div>
+
+<div class="overlay" id="overlay">
+    <div class="dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+    </div>
+</div>
+<div class="toastWrap" id="toastWrap"></div>
+
+<script>
+// Toast Notification
+function showToast(msg,type='info',t=3200){
+    const w=document.getElementById('toastWrap');
+    const d=document.createElement('div');
+    d.className='toast '+type;
+    d.textContent=msg;
+    w.appendChild(d);
+    requestAnimationFrame(()=>d.classList.add('show'));
+    setTimeout(()=>{d.classList.remove('show');setTimeout(()=>w.removeChild(d),360)},t);
+}
+
+// Profile menu toggle
+function toggleProfileMenu(e){e.stopPropagation();document.getElementById('profileMenu').classList.toggle('show');}
+window.addEventListener('click',()=>{document.getElementById('profileMenu').classList.remove('show');});
+
+// Settings
+function openSettings(e){e.preventDefault();
+const saved=JSON.parse(localStorage.getItem('profileData')||'{}');
+document.getElementById('settingsUsername').value=saved.username||'';
+document.getElementById('settingsEmail').value=saved.email||'';
+document.getElementById('settingsPassword').value='';
+document.getElementById('settingsPage').style.display='flex';
+}
+function closeSettings(){document.getElementById('settingsPage').style.display='none';}
+function saveSettings(){
+const u=document.getElementById('settingsUsername').value.trim();
+const e=document.getElementById('settingsEmail').value.trim();
+if(u&&e){
+    localStorage.setItem('profileData',JSON.stringify({username:u,email:e}));
+    document.getElementById('avatarInitial').textContent=u[0].toUpperCase();
+    showToast('Settings saved successfully!','success');
+    closeSettings();
+}else showToast('Username and Email cannot be empty','warn');
+}
+
+// Loading Overlay
+function showLoading(){document.getElementById('overlay').classList.add('show');}
+function hideLoading(){document.getElementById('overlay').classList.remove('show');}
+
+// Login
+function login(){
+    const user=document.getElementById('username').value;
+    const pass=document.getElementById('password').value;
+    const remember=document.getElementById('rememberMe').checked;
+    if(user&&pass){
+        localStorage.setItem('profileData',JSON.stringify({username:user,email:user+'@example.com'}));
+        if(remember){ localStorage.setItem('rememberMe', 'true'); }
+        showLoading();
+        setTimeout(()=>{hideLoading(); showMainPage(); showToast('Welcome, '+user,'success');},800);
+    }else{
+        document.getElementById('loginError').style.display='block';
+    }
+}
+
+// Auto-login if remember me
+window.addEventListener('DOMContentLoaded',()=>{
+    const remember=localStorage.getItem('rememberMe');
+    const profile=JSON.parse(localStorage.getItem('profileData')||'{}');
+    if(remember && profile.username) showMainPage();
+});
+
+function showMainPage(){
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('mainNav').style.display='flex';
+    document.querySelectorAll('.card.hidden').forEach(sec=>{if(sec.id!=='loginPage')sec.classList.remove('hidden');});
+    document.getElementById('profileRoot').classList.remove('hidden');
+    const saved=JSON.parse(localStorage.getItem('profileData')||'{}');
+    if(saved.username) document.getElementById('avatarInitial').textContent=saved.username[0].toUpperCase();
+}
+
+// Logout
+function logout(e){if(e)e.preventDefault();showToast('Logged out','info');setTimeout(()=>location.reload(),700);}
+
+// Package Tracking
+function trackPackage(){const input=document.getElementById('trackInput').value;const result=document.getElementById('trackResult');if(!input.trim()){result.innerHTML='<p>Please enter a tracking number.</p>';return;}result.innerHTML=`<h3>Tracking Summary</h3><p><strong>Tracking Number:</strong> ${input}</p><p><strong>Status:</strong> In Transit</p><p><strong>Current Location:</strong> Manila Dispatch Center</p>`;}
+
+// Route
+function generateRoute(){const driver=document.getElementById('driverSelect').value;const result=document.getElementById('routeResult');result.innerHTML=`<h3>Optimized Route Details</h3><p><strong>Driver:</strong> ${driver}</p><p><strong>Total Stops:</strong> 12</p><p><strong>ETA:</strong> 3 hours 42 minutes</p>`;}
+
+// Delivery Confirmation
+function submitConfirmation(){const packageId=document.getElementById('packageId').value;const summary=document.getElementById('deliveredWindow');const msg=document.getElementById('deliveredMsg');const result=document.getElementById('confirmResult');if(!packageId.trim()){result.innerHTML='<p>Please enter a package ID.</p>';return;}result.innerHTML=`<h3>Delivery Updated</h3><p>Package <strong>${packageId}</strong> has been marked as Delivered.</p>`;summary.classList.remove('hidden');msg.innerHTML=`Package <strong>${packageId}</strong> was successfully delivered and recorded.`;}
+</script>
+</body>
+</html>
